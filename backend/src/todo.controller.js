@@ -82,10 +82,10 @@ async function deleteTodoById(req, res) {
 
 async function updateTodoById(req, res) {
   try {
-    const { id } = req.params
+    const { id } = req.params;
 
-    if(!id){
-        return res.status(400).json({
+    if (!id) {
+      return res.status(400).json({
         success: false,
         message: "Id is incorrect or misssing",
       });
@@ -100,12 +100,10 @@ async function updateTodoById(req, res) {
     const updatedTodo = await Todo.findByIdAndUpdate(
       id,
       { $set: req.validatedData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
-    res.status(200).json({ user: updatedUser });
-
-
+    res.status(200).json({ user: updatedTodo });
   } catch (error) {
     console.error("Todo Updation Error:", error);
     return res.status(500).json({
@@ -118,7 +116,9 @@ async function updateTodoById(req, res) {
 async function getAllTodos(req, res) {
   try {
     // Filter by user if your schema tracks ownership; otherwise use Todo.find({})
-    const todos = await Todo.find({user: req.user._id }).sort({ createdAt: -1 });
+    const todos = await Todo.find({ user: req.user._id }).sort({
+      createdAt: -1,
+    });
 
     return res.status(200).json({
       success: true,
@@ -138,10 +138,43 @@ async function getAllTodos(req, res) {
   }
 }
 
-
 async function getTodoById(req, res) {
   try {
-  } catch (error) {}
+    const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "Id is incorrect or misssing",
+      });
+    }
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid todo ID format",
+      });
+    }
+
+    const todo = await Todo.findById(id);
+
+    if (!todo) {
+      return res.status(404).json({
+        success: false,
+        message: "Todo not found",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: "Successfully fetched todo",
+      todo: todo,
+    });
+  } catch (error) {
+    console.error("Todo Fetching Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while fetching todo by ID..",
+    });
+  }
 }
 
 export { createTodo, deleteTodoById, getAllTodos, getTodoById, updateTodoById };
