@@ -1,24 +1,32 @@
-import express from "express"
-import {router } from "./routes.js"
+import express from "express";
+import { router } from "./routes.js";
+import cookieParser from "cookie-parser";
 
-function createApplication(){
+function createApplication() {
+  const app = express();
 
-    const app = express()
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
 
-    app.use(express.json())
-    app.use(express.urlencoded({extended: true}))
+  // 1. Configure CORS (origin cannot be "*" when credentials is true)
+  app.use(
+    cors({
+      origin: "http://localhost:5173", // Exact frontend URL
+      credentials: true, // Allow cookies to be sent
+    }),
+  );
 
-    app.get("/", (req, res) => {
-        res.json({
-            message: "All goooodddd from serverrrrrrrrr....."
-        })
-    })
+  app.get("/", (req, res) => {
+    res.json({
+      message: "All goooodddd from serverrrrrrrrr.....",
+    });
+  });
 
-    app.use("/api/v0", router)
+  // 2. Parse cookies into req.cookies
+  app.use(cookieParser());
+  app.use("/api/v0", router);
 
-    return app
+  return app;
 }
 
-export {
-    createApplication
-}
+export { createApplication };

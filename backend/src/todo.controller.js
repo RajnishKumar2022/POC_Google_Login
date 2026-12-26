@@ -1,4 +1,5 @@
 import { Todo } from "./todo.model.js";
+import mongoose from "mongoose";
 
 async function createTodo(req, res) {
   try {
@@ -19,7 +20,7 @@ async function createTodo(req, res) {
     return res.status(200).json({
       success: true,
       message: "Todo created successful",
-      todo
+      todo,
     });
   } catch (error) {
     console.error("Todo Creation Error:", error);
@@ -32,7 +33,44 @@ async function createTodo(req, res) {
 
 async function deleteTodoById(req, res) {
   try {
-  } catch (error) {}
+    const id = req.params.id;
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "Id is incorrect or misssing",
+      });
+    }
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid todo ID format",
+      });
+    }
+    const deletedTodo = await Todo.findOneAndDelete({
+      id,
+      user: req.user._id, // Ensures the logged-in user owns this todo
+    });
+
+    if (!deletedTodo) {
+      return res.status(404).json({
+        success: false,
+        message: "Todo not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Todo deleted successfully",
+      deletedTodo,
+    });
+  } catch (error) {
+    console.error("Todo Deletion Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while deleting todo",
+    });
+  }
 }
 
 async function updateTodoById(params) {
