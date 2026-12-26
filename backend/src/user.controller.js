@@ -70,13 +70,12 @@ async function registerUser(req, res) {
   }
 }
 
-
 async function loginUser(req, res) {
-    try {
+  try {
     const { email, password } = req.body;
 
     // 1. Use 400 Bad Request for missing fields (and .trim() to block whitespace-only strings)
-    if ( !email?.trim() || !password?.trim()) {
+    if (!email?.trim() || !password?.trim()) {
       return res.status(400).json({
         success: false,
         message: "All fields are required",
@@ -85,7 +84,9 @@ async function loginUser(req, res) {
 
     // Normalize email before checking so "Test@mail.com" and "test@mail.com" match
     const normalizedEmail = email.toLowerCase().trim();
-    const existingUser = await User.findOne({ email: normalizedEmail }).select("+password");
+    const existingUser = await User.findOne({ email: normalizedEmail }).select(
+      "+password",
+    );
 
     // 2. Use 409 Conflict for duplicate email
     if (!existingUser) {
@@ -95,13 +96,13 @@ async function loginUser(req, res) {
       });
     }
 
-    const isPasswordMatch = await existingUser.isPasswordCorrect(password)
+    const isPasswordMatch = await existingUser.isPasswordCorrect(password);
 
-    if(!isPasswordMatch){
+    if (!isPasswordMatch) {
       return res.status(401).json({
         success: false,
-        message: "Email or Password incorrect."
-      })
+        message: "Email or Password incorrect.",
+      });
     }
 
     // 4. Generate tokens directly on the created user instance
@@ -143,59 +144,85 @@ async function loginUser(req, res) {
 }
 
 async function getMe(req, res) {
-    try {
-      const user = req.user
-      
-      if(!user){
-        return res.status(401).json({
-          success: false,
-          message: "Please login"
-        })
-      }
+  try {
+    const user = req?.user;
 
-      return res.status(200).json({
-        success: true,
-        message: "All About User",
-        user: user
-      })
-    } catch (error) {
-      console.error("User profile error:", error);
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "All About User",
+      user: user,
+    });
+  } catch (error) {
+    console.error("User profile error:", error);
     return res.status(500).json({
       success: false,
       message: "Internal server error while fetching user's data.",
-    });  
-    }
+    });
+  }
 }
 
-async function logOut(params) {
-    try {
-        
-    } catch (error) {
-        
+async function logOut(req, res) {
+  try {
+    const user = req?.user;
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login",
+      });
     }
+
+    await User.findByIdAndUpdate(
+      user._id,
+      { $unset: { refreshToken: 1 } },
+      { new: true },
+    );
+
+     const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    };
+
+     return res
+      .status(200)
+      .clearCookie("accessToken", cookieOptions)
+      .clearCookie("refreshToken", cookieOptions)
+      .json({
+        success: true,
+        message: "User logged out successfully",
+      });
+  } catch (error) {
+    console.error("User logged out error: ", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while fetching logging out user.",
+    });
+  }
 }
 
 async function forgotPassword(params) {
-    try {
-        
-    } catch (error) {
-        
-    }
+  try {
+  } catch (error) {}
 }
 
 async function changePassword(params) {
-    try {
-        
-    } catch (error) {
-        
-    }
+  try {
+  } catch (error) {}
 }
 
 export {
-    registerUser,
-    loginUser,
-    getMe,
-    logOut,
-    forgotPassword,
-    changePassword
-}
+  registerUser,
+  loginUser,
+  getMe,
+  logOut,
+  forgotPassword,
+  changePassword,
+};
