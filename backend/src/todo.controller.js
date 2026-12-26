@@ -1,3 +1,4 @@
+import { success } from "zod";
 import { Todo } from "./todo.model.js";
 import mongoose from "mongoose";
 
@@ -116,8 +117,27 @@ async function updateTodoById(req, res) {
 
 async function getAllTodos(req, res) {
   try {
-  } catch (error) {}
+    // Filter by user if your schema tracks ownership; otherwise use Todo.find({})
+    const todos = await Todo.find({user: req.user._id }).sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message:
+        todos.length === 0
+          ? "No todos found"
+          : "Successfully fetched all todos",
+      count: todos.length,
+      todos,
+    });
+  } catch (error) {
+    console.error("Todo Fetching Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while fetching todos",
+    });
+  }
 }
+
 
 async function getTodoById(req, res) {
   try {
