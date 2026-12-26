@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import {PRIORITY } from "./constant.js"
 
 const todoSchema = new mongoose.Schema(
   {
@@ -21,7 +22,7 @@ const todoSchema = new mongoose.Schema(
     },
     priority: {
       type: String,
-      enum: ["low", "medium", "high"],
+      enum: PRIORITY,
       default: "medium",
     },
     dueDate: {

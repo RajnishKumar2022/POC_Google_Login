@@ -79,9 +79,39 @@ async function deleteTodoById(req, res) {
   }
 }
 
-async function updateTodoById(params) {
+async function updateTodoById(req, res) {
   try {
-  } catch (error) {}
+    const { id } = req.params
+
+    if(!id){
+        return res.status(400).json({
+        success: false,
+        message: "Id is incorrect or misssing",
+      });
+    }
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid todo ID format",
+      });
+    }
+
+    const updatedTodo = await Todo.findByIdAndUpdate(
+      id,
+      { $set: req.validatedData },
+      { new: true, runValidators: true }
+    );
+
+    res.status(200).json({ user: updatedUser });
+
+
+  } catch (error) {
+    console.error("Todo Updation Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while Updating todo",
+    });
+  }
 }
 
 async function getAllTodos(req, res) {
