@@ -2,22 +2,24 @@ import { Router } from "express"
 import { createTodo, deleteTodoById, getAllTodos, getTodoById, updateTodoById } from "./todo.controller.js"
 
 import { changePassword, forgotPassword, getMe, logOut, loginUser, registerUser } from "./user.controller.js"
-import { get } from "mongoose";
+
+import {verifyJWT, verifyJWTCookies } from "./middlewares.js"
+
 const router = Router()
 
 
-router.get("/me", getMe)
+router.get("/me", verifyJWT, getMe)
 router.post("/register", registerUser)
 router.post("/login", loginUser)
-router.get("/logout", logOut)
+router.get("/logout", verifyJWT, logOut)
 router.patch("/forgotpass", forgotPassword)
-router.patch("/changepass", changePassword)
+router.patch("/changepass", verifyJWT, changePassword)
 
-router.get("/todos", getAllTodos)
-router.get("/todo/:id", getTodoById)
-router.post("/todo", createTodo)
-router.delete("/deletetodo/:id", deleteTodoById)
-router.patch("/updatetodo/:id", updateTodoById)
+router.get("/todos", verifyJWT, getAllTodos)
+router.get("/todo/:id", verifyJWT, getTodoById)
+router.post("/todo", verifyJWT, createTodo)
+router.delete("/deletetodo/:id", verifyJWT,  deleteTodoById)
+router.patch("/updatetodo/:id", verifyJWT, updateTodoById)
 
 export {
     router
