@@ -5,7 +5,12 @@ async function createTodo(req, res) {
   try {
     const { title, description } = req.body;
 
-    if (!title?.trim() || !description?.trim()) {
+    if (
+      typeof title !== "string" ||
+      typeof description !== "string" ||
+      !title?.trim() ||
+      !description?.trim()
+    ) {
       return res.status(400).json({
         success: false,
         message: "Title and Description are required",
@@ -13,11 +18,12 @@ async function createTodo(req, res) {
     }
 
     const todo = await Todo.create({
-      title,
-      description,
+      title: title.trim(),
+      description: description.trim(),
+      user: req.user._id, // Links the todo to the logged-in user
     });
 
-    return res.status(200).json({
+    return res.status(201).json({
       success: true,
       message: "Todo created successful",
       todo,
