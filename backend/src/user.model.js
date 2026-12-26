@@ -2,6 +2,7 @@ import "dotenv/config"
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import crypto from "crypto"
 
 const userSchema = new mongoose.Schema(
   {
@@ -27,6 +28,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       select: false,
     },
+    forgotPasswordToken: {
+      type: String
+    },
+    forgotPasswordExpiry: {
+      type: String
+    }
   },
   { timestamps: true }
 );
@@ -69,6 +76,23 @@ userSchema.methods.generateRefreshToken = function () {
       expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "10d",
     }
   );
+};
+
+
+userSchema.methods.generateTemporaryToken = function () {
+  // 1. User ko email mein bhejne ke liye plain token
+  const unHashedToken = crypto.randomBytes(20).toString("hex");
+
+  // 2. Database mein store karne ke liye hashed token (security ke liye)
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(unHashedToken)
+    .digest("hex");
+
+  // 3. 15 minute ki expiry
+  const tokenExpiry = Date.now() + 15 * 60 * 1000;
+
+  return { unHashedToken, hashedToken, tokenExpiry };
 };
 
 export const User = mongoose.model("TodoUser", userSchema);

@@ -185,13 +185,13 @@ async function logOut(req, res) {
       { new: true },
     );
 
-     const cookieOptions = {
+    const cookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
     };
 
-     return res
+    return res
       .status(200)
       .clearCookie("accessToken", cookieOptions)
       .clearCookie("refreshToken", cookieOptions)
@@ -208,16 +208,126 @@ async function logOut(req, res) {
   }
 }
 
-async function forgotPassword(params) {
+async function forgotPassword(req, res) {
   try {
-  } catch (error) {}
+    const { email } = req.body
+    if(!email.trim()){
+      return res.status().json({
+        success: false,
+        message: "Email address needed."
+      })
+    } 
+    const user = await User.findOne({email})
+
+    if(!user){
+      return res.status().json({
+        success: false,
+        message: "Invalid email address"
+      })
+    }
+
+    // send an email with a link and if user click on that link then show a new page and on that page user has to type there newPassword and confirmPassword and then collect that password with email and update the db and send back token to user. 
+  } catch (error) {
+    console.error("User profile error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while fetching user's data.",
+    });
+  }
 }
 
-async function changePassword(params) {
+async function changePassword(req, res) {
   try {
-  } catch (error) {}
+    const userId = req?.user?._id;
+    const { oldPassword, newPassword } = req.body;
+
+    // 1. Check karein ki user logged in hai ya nahi
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized: Please login",
+      });
+    }
+
+    // 2. Input validation (empty ya whitespace-only password block karein)
+    if (!oldPassword?.trim() || !newPassword?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Old password and new password are required",
+      });
+    }
+
+    if (oldPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be different from the old password",
+      });
+    }
+
+    // 3. Database se user fetch karein (+password agar schema mein select: false hai)
+    const user = await User.findById(userId).select("+password");
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // 4. Purana password verify karein (await zaroor lagayein!)
+    const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
+    if (!isPasswordCorrect) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid old password",
+      });
+    }
+
+    // 5. Naya password assign karein aur save() call karein
+    // Aapka pre("save") hook yahan automatic trigger hokar password hash kar dega
+    user.password = newPassword;
+
+    // Optional Security: Password badalne par purana refreshToken hata dein
+    // taaki kisi doosre device par logged-in session invalidate ho jaye
+    user.refreshToken = undefined;
+
+    // 6. Naye tokens generate karein (purana refreshToken overwrite ho jayega)
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    };
+
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken, cookieOptions)
+      .cookie("refreshToken", refreshToken, cookieOptions)
+      .json({
+        success: true,
+        message: "Password changed successfully",
+        accessToken,
+      });
+  } catch (error) {
+    console.error("Change password error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while changing password",
+    });
+  }
 }
 
+async function resetPassword(req, res) {
+  try {
+    
+  } catch (error) {
+    
+  }
+}
 export {
   registerUser,
   loginUser,
@@ -225,4 +335,5 @@ export {
   logOut,
   forgotPassword,
   changePassword,
+  resetPassword
 };
