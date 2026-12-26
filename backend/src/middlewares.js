@@ -21,7 +21,7 @@ const verifyJWT = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
     // 5. (Optional but recommended) Fetch user from DB and exclude password
-    const user = await User.findById(decoded._id).select("-password");
+    const user = await User.findById(decoded._id).select("-password -refreshToken");
     if (!user) {
       return res.status(401).json({ 
         success: false, 

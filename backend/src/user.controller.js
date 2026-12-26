@@ -144,9 +144,26 @@ async function loginUser(req, res) {
 
 async function getMe(req, res) {
     try {
-        
+      const user = req.user
+      
+      if(!user){
+        return res.status(401).json({
+          success: false,
+          message: "Please login"
+        })
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "All About User",
+        user: user
+      })
     } catch (error) {
-        
+      console.error("User profile error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while fetching user's data.",
+    });  
     }
 }
 
