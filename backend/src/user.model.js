@@ -1,8 +1,8 @@
-import "dotenv/config"
+import "dotenv/config";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import crypto from "crypto"
+import crypto from "crypto";
 
 const userSchema = new mongoose.Schema(
   {
@@ -29,20 +29,19 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
     forgotPasswordToken: {
-      type: String
+      type: String,
     },
     forgotPasswordExpiry: {
-      type: String
-    }
+      type: String,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // 1. Hash password automatically before saving
 userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 // 2. Compare entered password with hashed password in DB
@@ -61,7 +60,7 @@ userSchema.methods.generateAccessToken = function () {
     process.env.ACCESS_TOKEN_SECRET,
     {
       expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "1d",
-    }
+    },
   );
 };
 
@@ -74,10 +73,9 @@ userSchema.methods.generateRefreshToken = function () {
     process.env.REFRESH_TOKEN_SECRET,
     {
       expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "10d",
-    }
+    },
   );
 };
-
 
 userSchema.methods.generateTemporaryToken = function () {
   // 1. User ko email mein bhejne ke liye plain token

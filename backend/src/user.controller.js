@@ -1,4 +1,4 @@
-import { success } from "zod";
+
 import { User } from "./user.model.js";
 
 async function registerUser(req, res) {
@@ -130,7 +130,7 @@ async function loginUser(req, res) {
       .cookie("refreshToken", refreshToken, cookieOptions)
       .json({
         success: true,
-        message: "User registered and logged in successfully",
+        message: "logged in successfully",
         user: userResponse,
         accessToken, // Optional if relying purely on httpOnly cookies
       });

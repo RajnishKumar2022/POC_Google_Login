@@ -1,3 +1,4 @@
+import "dotenv/config";
 import jwt from "jsonwebtoken";
 import { User } from "./user.model.js"; // Adjust to your User model path
 
@@ -8,9 +9,9 @@ const verifyJWT = async (req, res, next) => {
 
     // 2. Check if the header exists and starts with "Bearer "
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({ 
-        success: false, 
-        message: "Unauthorized: No Bearer token provided" 
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized: No Bearer token provided",
       });
     }
 
@@ -21,11 +22,13 @@ const verifyJWT = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
     // 5. (Optional but recommended) Fetch user from DB and exclude password
-    const user = await User.findById(decoded._id).select("-password -refreshToken");
+    const user = await User.findById(decoded._id).select(
+      "-password -refreshToken",
+    );
     if (!user) {
-      return res.status(401).json({ 
-        success: false, 
-        message: "Unauthorized: Invalid token user" 
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized: Invalid token user",
       });
     }
 
@@ -34,9 +37,9 @@ const verifyJWT = async (req, res, next) => {
     next();
   } catch (error) {
     // Handles expired tokens (TokenExpiredError) or tampered tokens (JsonWebTokenError)
-    return res.status(401).json({ 
-      success: false, 
-      message: "Unauthorized: Invalid or expired token" 
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized: Invalid or expired token",
     });
   }
 };
@@ -77,7 +80,4 @@ export const verifyJWTCookies = async (req, res, next) => {
   }
 };
 
-
-export {
-    verifyJWT,
-}
+export { verifyJWT };
