@@ -80,5 +80,4 @@ export const verifyJWTCookies = async (req, res, next) => {
 
 export {
     verifyJWT,
-    verifyJWTCookies
 }

@@ -17,6 +17,6 @@ async function main() {
 }
 
 main().catch((e) => {
-    console.log(`Issue Occured While Creating Server.`);
+    console.log(`Issue Occured While Creating Server. ${e}`);
     process.exit(1)
 })

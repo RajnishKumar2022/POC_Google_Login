@@ -208,33 +208,33 @@ async function logOut(req, res) {
   }
 }
 
-async function forgotPassword(req, res) {
-  try {
-    const { email } = req.body
-    if(!email.trim()){
-      return res.status().json({
-        success: false,
-        message: "Email address needed."
-      })
-    } 
-    const user = await User.findOne({email})
+// async function forgotPassword(req, res) {
+//   try {
+//     const { email } = req.body
+//     if(!email.trim()){
+//       return res.status().json({
+//         success: false,
+//         message: "Email address needed."
+//       })
+//     } 
+//     const user = await User.findOne({email})
 
-    if(!user){
-      return res.status().json({
-        success: false,
-        message: "Invalid email address"
-      })
-    }
+//     if(!user){
+//       return res.status().json({
+//         success: false,
+//         message: "Invalid email address"
+//       })
+//     }
 
-    // send an email with a link and if user click on that link then show a new page and on that page user has to type there newPassword and confirmPassword and then collect that password with email and update the db and send back token to user. 
-  } catch (error) {
-    console.error("User profile error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error while fetching user's data.",
-    });
-  }
-}
+//     // send an email with a link and if user click on that link then show a new page and on that page user has to type there newPassword and confirmPassword and then collect that password with email and update the db and send back token to user. 
+//   } catch (error) {
+//     console.error("User profile error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Internal server error while fetching user's data.",
+//     });
+//   }
+// }
 
 async function changePassword(req, res) {
   try {
@@ -321,19 +321,18 @@ async function changePassword(req, res) {
   }
 }
 
-async function resetPassword(req, res) {
-  try {
+// async function resetPassword(req, res) {
+//   try {
     
-  } catch (error) {
+//   } catch (error) {
     
-  }
-}
+//   }
+// }
 export {
   registerUser,
   loginUser,
   getMe,
   logOut,
-  forgotPassword,
   changePassword,
-  resetPassword
+  
 };
